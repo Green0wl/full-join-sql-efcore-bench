@@ -1,0 +1,42 @@
+set datafile separator comma
+set terminal pngcairo size 1400,900 enhanced
+set output 'output.png'
+set grid
+
+set boxwidth 0.001 absolute
+set style fill solid 1.0 noborder
+set xlabel 'time (ms)'
+set ylabel 'occurrences'
+
+set multiplot layout 2,1
+
+set title "planning time"
+stats 'fnprofile.data' using 1:3 nooutput
+set arrow from STATS_mean_x,graph 0 to STATS_mean_x,graph 1 nohead dt 2 front
+set arrow from STATS_mean_y,graph 0 to STATS_mean_y,graph 1 nohead dt 2 front
+
+set arrow from STATS_mean_x,graph 0.5 to STATS_mean_y,graph 0.5 heads front
+set label sprintf("factor: %f", (STATS_mean_y / STATS_mean_x)) \
+          at (STATS_mean_x + STATS_mean_y) / 2,graph 0.53 center front
+
+set label "raw sql average" at STATS_mean_x,graph 0.5 center rotate by 90 front
+set label "ef compiled average" at STATS_mean_y,graph 0.5 center rotate by 90 front
+plot 'fnprofile.data' using 1 smooth frequency with boxes title "raw sql planning time", \
+     'fnprofile.data' using 3 smooth frequency with boxes title "efcore-compiled sql planning time"
+
+set title "execution time"
+set boxwidth 0.1 absolute
+stats 'fnprofile.data' using 2:4 nooutput
+set arrow from STATS_mean_x,graph 0 to STATS_mean_x,graph 1 nohead dt 2 front
+set arrow from STATS_mean_y,graph 0 to STATS_mean_y,graph 1 nohead dt 2 front
+
+set arrow from STATS_mean_x,graph 0.5 to STATS_mean_y,graph 0.5 heads front
+set label sprintf("factor: %f", (STATS_mean_y / STATS_mean_x)) \
+          at (STATS_mean_x + STATS_mean_y) / 2,graph 0.53 center front
+
+set label "raw sql average" at STATS_mean_x,graph 0.5 center rotate by 90 front
+set label "ef compiled average" at STATS_mean_y,graph 0.5 center rotate by 90 front
+plot 'fnprofile.data' using 2 smooth frequency with boxes title "raw sql execution time", \
+     'fnprofile.data' using 4 smooth frequency with boxes title "efcore-compiled sql execution time"
+
+unset multiplot
