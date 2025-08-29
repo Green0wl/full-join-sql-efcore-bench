@@ -22,8 +22,8 @@ cd fnprofile
 gnuplot fnprofile.gpi # and open output.png then
 ```
 
-There is no way to convert LINQ EFCore code to `FULL JOIN` on `e533e1fe1a (release/9.0)` since
-any line of its source code knows about `FULL JOIN`:
+There is no way to convert LINQ EFCore code to `FULL JOIN` on `e533e1fe1a (release/9.0)` because
+none of its source code knows about `FULL JOIN`:
 ```bash
 efcore release/9.0 > grep -RPn -i -e "full[\n.\s]*join" --exclude-dir=obj --exclude-dir=bin
 > # no lines found
